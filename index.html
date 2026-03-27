@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Van Conversion — Build Plan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --border: #e0ddd6;
+    --text: #1a1917;
+    --muted: #6b6860;
+    --hint: #a09d97;
+    --green: #2d6a4f;
+    --green-bg: #eaf4ef;
+    --amber: #92570a;
+    --amber-bg: #fef5e7;
+    --blue: #1a4a7a;
+    --blue-bg: #eaf0f9;
+    --strike: #b0ada8;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; }
+
+  header { margin-bottom: 2.5rem; }
+
+  .van-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  .overall-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .overall-label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+  .bar-wrap {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 4px;
+    background: var(--green);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .overall-count {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .phases { margin-top: 1.5rem; display: flex; flex-direction: column; gap: 10px; }
+
+  .phase {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+
+  .phase-header:hover { background: var(--bg); }
+
+  .phase-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--hint);
+    min-width: 18px;
+  }
+
+  .phase-title {
+    font-size: 14px;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .badge-do { background: var(--green-bg); color: var(--green); }
+  .badge-buy { background: var(--blue-bg); color: var(--blue); }
+  .badge-decide { background: var(--amber-bg); color: var(--amber); }
+
+  .phase-progress {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--hint);
+    white-space: nowrap;
+  }
+
+  .chevron {
+    font-size: 10px;
+    color: var(--hint);
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+
+  .chevron.open { transform: rotate(180deg); }
+
+  .phase-body { display: none; border-top: 1px solid var(--border); }
+  .phase-body.open { display: block; }
+
+  .phase-note {
+    padding: 10px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    font-style: italic;
+  }
+
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  .task:last-child { border-bottom: none; }
+  .task:hover { background: #fafaf8; }
+
+  .task input[type=checkbox] {
+    margin-top: 3px;
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+    accent-color: var(--green);
+  }
+
+  .task-content { flex: 1; }
+
+  .task-text {
+    font-size: 14px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .task.done .task-text {
+    color: var(--strike);
+    text-decoration: line-through;
+    text-decoration-color: var(--hint);
+  }
+
+  .task-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  .task.done .task-note { color: var(--hint); }
+
+  .decision-box {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--amber-bg);
+    border: 1px solid #f5d9a0;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--amber);
+    line-height: 1.5;
+  }
+
+  .reset-btn {
+    display: block;
+    margin: 2rem auto 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--hint);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .reset-btn:hover { color: var(--muted); border-color: var(--muted); }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 20px; }
+    .phase-header { padding: 11px 13px; }
+    .task { padding: 9px 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="van-label">2022 Peugeot Partner SWB — build plan</div>
+    <h1>Van conversion checklist</h1>
+    <div class="overall-card">
+      <div class="overall-label">Overall</div>
+      <div class="bar-wrap"><div class="bar-fill" id="overall-bar"></div></div>
+      <div class="overall-count" id="overall-count">0 / 0</div>
+    </div>
+  </header>
+
+  <div class="phases" id="phases"></div>
+
+  <button class="reset-btn" onclick="resetAll()">reset all</button>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'partner_van_v1';
+
+const phases = [
+  {
+    id: 'p0', num: '00', title: 'Strip & measure', badge: 'do', badgeLabel: 'fabricate',
+    tasks: [
+      { id: 't0_1', text: 'Remove bulkhead completely', note: 'Photograph every bolt point as you go — floor pan anchors, roof area, sides' },
+      { id: 't0_2', text: 'Photograph roof area above middle seat position', note: 'Fabricator needs to see what they\'re working with' },
+      { id: 't0_3', text: 'Measure full platform length', note: 'Behind cab seat backs → rear doors, at platform height (~280mm off floor)' },
+      { id: 't0_4', text: 'Measure wheel arch height off floor' },
+      { id: 't0_5', text: 'Measure internal width at floor and at platform height' },
+      { id: 't0_6', text: 'Measure internal height floor to ceiling' },
+      { id: 't0_7', text: 'Measure side wall panel dimensions (both sides)', note: 'Sketch with dims for cutting ply — photograph too' },
+      { id: 't0_8', text: 'Keep load floor mat as a template' },
+      { id: 't0_9', text: 'Lay memory foam in van to check fit', note: 'Mark any gaps — note dimensions of shortfall' },
+    ]
+  },
+  {
+    id: 'p1', num: '01', title: 'Seatbelt decision', badge: 'decide', badgeLabel: 'decide',
+    tasks: [
+      { id: 't1_1', text: 'Ring 2–3 local fabricators with photos', note: 'Brief: "Roof or bar-mounted upper seatbelt anchor for front middle seat — what would you charge?"' },
+      { id: 't1_2', text: 'Get at least 2 quotes', decision: true, decisionText: 'Under ~£150 → keep the seat. £200+ → remove, accept two-seater, move on.' },
+      { id: 't1_3', text: 'If keeping seat: book fabricator before lining the van', note: 'Must be done before panels go up' },
+      { id: 't1_4', text: 'If removing seat: notify DVLA of seating change and update insurer' },
+    ]
+  },
+  {
+    id: 'p2', num: '02', title: 'Buy: insulation & lining', badge: 'buy', badgeLabel: 'buy',
+    tasks: [
+      { id: 't2_1', text: 'Acoustic deadening mat — Noico 80mil or STP Gold, 4–6 sheets', note: '~£35 — Amazon' },
+      { id: 't2_2', text: '50mm PIR rigid foam board x2 if needed beyond existing stock', note: '~£40 — B&Q or builder\'s merchant offcuts' },
+      { id: 't2_3', text: '6mm birch ply x2 sheets for wall panels', note: '~£55 — timber merchant' },
+      { id: 't2_4', text: 'Timber battens for fixing ply to walls', note: '~£15' },
+      { id: 't2_5', text: 'Grab adhesive x2 tubes', note: '~£10' },
+      { id: 't2_6', text: 'Blackout/thermal curtain fabric + curtain wire or track', note: '~£25' },
+    ]
+  },
+  {
+    id: 'p3', num: '03', title: 'Fit: insulation & lining', badge: 'do', badgeLabel: 'fabricate',
+    tasks: [
+      { id: 't3_1', text: 'Apply acoustic deadening mat to all bare metal', note: 'Sides, floor, roof — press firmly, roller helps' },
+      { id: 't3_2', text: 'Cut PIR foam into wall ribs and cavities', note: 'Push fit, grab adhesive where needed' },
+      { id: 't3_3', text: 'Layer foil roll over PIR with small air gap before ply', note: 'Staple or tape to battens — don\'t compress tight to the foam' },
+      { id: 't3_4', text: 'Fix timber battens to walls for ply to screw into' },
+      { id: 't3_5', text: 'Cut and fit 6mm ply wall panels using measurements from phase 00' },
+      { id: 't3_6', text: 'Fit ceiling lining (thin ply or campervan lining board)' },
+      { id: 't3_7', text: 'Fit curtain wire or track behind cab seats' },
+    ]
+  },
+  {
+    id: 'p4', num: '04', title: 'Buy: electrical & dashcam', badge: 'buy', badgeLabel: 'buy',
+    tasks: [
+      { id: 't4_1', text: '100Ah AGM leisure battery', note: '~£90 — Halfords or online' },
+      { id: 't4_2', text: 'Victron Orion 12/12-18 B2B charger', note: '~£80 — charges leisure battery from alternator while driving' },
+      { id: 't4_3', text: '12V warm white LED strip', note: '~£18' },
+      { id: 't4_4', text: 'Panel-mount 12V socket + dual USB', note: '~£12' },
+      { id: 't4_5', text: '6mm twin and earth cable (3–4m), fuse holder, ring terminals', note: '~£25' },
+      { id: 't4_6', text: 'Split loom conduit, cable ties, connectors', note: '~£10' },
+      { id: 't4_7', text: 'Front and rear dashcam with parking mode', note: '~£60–100 — Vantrue or Garmin. Rear camera mounts to back window' },
+    ]
+  },
+  {
+    id: 'p5', num: '05', title: 'Fit: electrics & dashcam', badge: 'do', badgeLabel: 'fabricate',
+    note: 'Do this before the platform goes in — run all cables with full access',
+    tasks: [
+      { id: 't5_1', text: 'Plan all cable routes before running anything', note: 'Leisure battery under platform; dashcam to headliner; rear cam along roof to back window' },
+      { id: 't5_2', text: 'Run leisure battery cable from engine bay through bulkhead grommet' },
+      { id: 't5_3', text: 'Mount B2B charger, connect to starter and leisure battery' },
+      { id: 't5_4', text: 'Run LED strip cable to ceiling/platform lip position' },
+      { id: 't5_5', text: 'Run cable to wall socket and USB panel position' },
+      { id: 't5_6', text: 'Fuse all circuits at battery end before connecting' },
+      { id: 't5_7', text: 'Mount dashcam to windscreen, run power cable into headliner', note: 'Hardwire to fuse box — add a fuse tap to a switched live for parking mode' },
+      { id: 't5_8', text: 'Run rear camera cable along roof edge to back window', note: 'Tuck under headliner and rubber seal — connect to dashcam unit' },
+      { id: 't5_9', text: 'Test all electrics before platform goes in' },
+    ]
+  },
+  {
+    id: 'p6', num: '06', title: 'Buy: platform & drawers', badge: 'buy', badgeLabel: 'buy',
+    tasks: [
+      { id: 't6_1', text: '18mm birch ply x3 sheets (platform top, frame, drawer boxes)', note: '~£90 — ask timber merchant to rough cut if possible' },
+      { id: 't6_2', text: 'CLS timber for frame legs and supports', note: '~£20' },
+      { id: 't6_3', text: '100kg ball-bearing drawer slides x2 pairs', note: '~£35 — Amazon' },
+      { id: 't6_4', text: 'Wood screws, corner brackets, L-irons', note: '~£15' },
+      { id: 't6_5', text: 'Vinyl wrap or hardwearing floor paint for surfaces', note: '~£20' },
+    ]
+  },
+  {
+    id: 'p7', num: '07', title: 'Fit: platform & drawers', badge: 'do', badgeLabel: 'fabricate',
+    tasks: [
+      { id: 't7_1', text: 'Build platform frame from CLS timber at wheel arch height' },
+      { id: 't7_2', text: 'Cut platform top from 18mm ply', note: 'Leave ventilation gap for airflow under mattress' },
+      { id: 't7_3', text: 'Build rear drawer box', note: 'Cooking kit, shoes, tools — accessed through rear doors' },
+      { id: 't7_4', text: 'Build side drawer box', note: 'Consumables, cables, smaller items' },
+      { id: 't7_5', text: 'Fit ball-bearing slides to both drawers and test action' },
+      { id: 't7_6', text: 'Sand and seal/vinyl-wrap all surfaces' },
+      { id: 't7_7', text: 'Mount LED strip under platform lip' },
+      { id: 't7_8', text: 'Mount 12V socket and USB panel on wall at head height' },
+    ]
+  },
+  {
+    id: 'p8', num: '08', title: 'Mattress', badge: 'buy', badgeLabel: 'buy',
+    tasks: [
+      { id: 't8_1', text: 'Lay memory foam on platform and mark gaps' },
+      { id: 't8_2', text: 'Source foam offcuts to fill gaps (foamshop.co.uk)', note: 'Match density to existing foam — use dimensions from phase 00' },
+      { id: 't8_3', text: 'Cut and fit filler pieces, tape joins underneath' },
+      { id: 't8_4', text: 'Source or make a waterproof removable cover', note: '~£35 if buying' },
+    ]
+  },
+  {
+    id: 'p9', num: '09', title: 'Fit: hooks & netting', badge: 'do', badgeLabel: 'fabricate',
+    tasks: [
+      { id: 't9_1', text: 'Decide wall/ceiling positions for hooks', note: 'Headtorch, jacket, day bag — think about what you reach for in the dark' },
+      { id: 't9_2', text: 'Fit 2–3 large hooks on side wall above platform', note: 'Screw into ply — back with a washer if the ply feels thin' },
+      { id: 't9_3', text: 'Fit bungee or cargo netting to ceiling or side wall', note: 'Hats, snacks, map, small items — fix at 4 corners with screwed hooks' },
+    ]
+  },
+  {
+    id: 'p10', num: '10', title: 'Optional: corner cupboard', badge: 'do', badgeLabel: 'fabricate',
+    tasks: [
+      { id: 't10_1', text: 'Decide which top corner and measure available space', note: 'Driver side rear corner usually works best — doesn\'t block the sliding door' },
+      { id: 't10_2', text: 'Design a shallow ply box to fit the corner', note: 'Keep to 150–200mm deep so it doesn\'t eat headroom. Open shelf or with a door.' },
+      { id: 't10_3', text: 'Build and fit box, screwed into wall ply and ceiling lining', note: 'Match vinyl or paint finish to the platform for consistency' },
+    ]
+  },
+];
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { return {}; }
+}
+
+function saveState() {
+  const state = {};
+  document.querySelectorAll('.task input[type=checkbox]').forEach(cb => { state[cb.id] = cb.checked; });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function updateProgress() {
+  let total = 0, done = 0;
+  document.querySelectorAll('.task input[type=checkbox]').forEach(cb => {
+    total++; if (cb.checked) done++;
+  });
+  document.getElementById('overall-count').textContent = done + ' / ' + total;
+  document.getElementById('overall-bar').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+  document.querySelectorAll('.phase').forEach(ph => {
+    const boxes = ph.querySelectorAll('.task input[type=checkbox]');
+    let pd = 0; boxes.forEach(b => { if (b.checked) pd++; });
+    ph.querySelector('.phase-progress').textContent = pd + '/' + boxes.length;
+  });
+}
+
+function resetAll() {
+  if (!confirm('Reset all progress?')) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  document.querySelectorAll('.task input[type=checkbox]').forEach(cb => { cb.checked = false; });
+  document.querySelectorAll('.task').forEach(t => t.classList.remove('done'));
+  updateProgress();
+}
+
+function render() {
+  const state = loadState();
+  const container = document.getElementById('phases');
+
+  phases.forEach((phase, pi) => {
+    const phDiv = document.createElement('div');
+    phDiv.className = 'phase';
+
+    const header = document.createElement('div');
+    header.className = 'phase-header';
+    header.innerHTML = `
+      <span class="phase-num">${phase.num}</span>
+      <span class="phase-title">${phase.title}</span>
+      <span class="badge badge-${phase.badge}">${phase.badgeLabel}</span>
+      <span class="phase-progress">0/${phase.tasks.length}</span>
+      <span class="chevron" id="chev-${pi}">▼</span>
+    `;
+
+    const body = document.createElement('div');
+    const isFirst = pi === 0;
+    body.className = 'phase-body' + (isFirst ? ' open' : '');
+    if (isFirst) header.querySelector('.chevron').classList.add('open');
+
+    if (phase.note) {
+      const nb = document.createElement('div');
+      nb.className = 'phase-note';
+      nb.textContent = phase.note;
+      body.appendChild(nb);
+    }
+
+    phase.tasks.forEach(task => {
+      const taskDiv = document.createElement('div');
+      taskDiv.className = 'task' + (state[task.id] ? ' done' : '');
+      taskDiv.id = 'wrap-' + task.id;
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = task.id;
+      cb.checked = !!state[task.id];
+      cb.addEventListener('change', () => {
+        document.getElementById('wrap-' + task.id).classList.toggle('done', cb.checked);
+        saveState();
+        updateProgress();
+      });
+
+      const content = document.createElement('div');
+      content.className = 'task-content';
+
+      const lbl = document.createElement('label');
+      lbl.className = 'task-text';
+      lbl.htmlFor = task.id;
+      lbl.textContent = task.text;
+      content.appendChild(lbl);
+
+      if (task.note) {
+        const note = document.createElement('div');
+        note.className = 'task-note';
+        note.textContent = task.note;
+        content.appendChild(note);
+      }
+
+      if (task.decision) {
+        const db = document.createElement('div');
+        db.className = 'decision-box';
+        db.textContent = task.decisionText;
+        content.appendChild(db);
+      }
+
+      taskDiv.appendChild(cb);
+      taskDiv.appendChild(content);
+      body.appendChild(taskDiv);
+    });
+
+    header.addEventListener('click', () => {
+      const isOpen = body.classList.contains('open');
+      body.classList.toggle('open', !isOpen);
+      header.querySelector('.chevron').classList.toggle('open', !isOpen);
+    });
+
+    phDiv.appendChild(header);
+    phDiv.appendChild(body);
+    container.appendChild(phDiv);
+  });
+
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
